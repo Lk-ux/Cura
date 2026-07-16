@@ -20,10 +20,13 @@ def compute_framingham_risk(user):
     # Go to parent -> then into data/
     PARAM_PATH = current_dir.parent / "data" / "framingham_params.json"
 
-    with open(PARAM_PATH, "r") as f:
-        FRAMINGHAM_PARAMS = json.load(f)
+    try:
+        with open(PARAM_PATH, "r") as f:
+            FRAMINGHAM_PARAMS = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        print("Warning: framingham_params.json missing or invalid. CVD risk cannot be computed.")
+        return None
 
-        
     """Compute 10-year CVD risk using Framingham equations (2008)."""
 
     sex = user.get("Gender", "Male").lower()

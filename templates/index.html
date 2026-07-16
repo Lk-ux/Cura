@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cura Health Frontend</title>
+    <style>
+        :root {
+            --bg: #eaf6ed;
+            --panel: rgba(255, 255, 255, 0.96);
+            --text: #1b3d28;
+            --muted: #556b5d;
+            --primary: #2f8a5d;
+            --primary-strong: #1f663d;
+            --accent: #7bc58c;
+            --border: rgba(47, 138, 93, 0.15);
+            --shadow: 0 18px 48px rgba(47, 138, 93, 0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at top left, #e5f7e8 0%, #d2eed9 40%, #eef8f0 100%);
+            color: var(--text);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 32px 36px;
+            box-shadow: inset 0 -2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.4rem;
+            letter-spacing: -0.03em;
+        }
+
+        header p {
+            margin: 12px 0 0;
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: -32px auto 32px;
+            padding: 30px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section h2 {
+            margin-bottom: 16px;
+            font-size: 1.25rem;
+            color: var(--primary-strong);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--primary-strong);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(47, 138, 93, 0.24);
+            border-radius: 14px;
+            background: #f7faf6;
+            color: var(--text);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(47, 138, 93, 0.12);
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+            color: white;
+            border: none;
+            padding: 16px 22px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            box-shadow: 0 16px 30px rgba(47, 138, 93, 0.18);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 34px rgba(47, 138, 93, 0.24);
+        }
+
+        .help {
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Cura Health Assessment</h1>
+        <p>Submit your information to generate a health report and interactive dashboard.</p>
+    </header>
+
+    <div class="container">
+        <form action="/report" method="post">
+            <div class="section">
+                <h2>Physical & Vital Signs</h2>
+                <div class="grid">
+                    <div><label>Age</label><input name="Age" type="number" min="5" max="120" required /></div>
+                    <div><label>Gender</label><select name="Gender"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+                    <div><label>Height (cm)</label><input name="Height_cm" type="number" step="0.1" min="100" max="250" required /></div>
+                    <div><label>Weight (kg)</label><input name="Weight_kg" type="number" step="0.1" min="30" max="300" required /></div>
+                    <div><label>Waist circumference (cm)</label><input name="Waist_cm" type="number" step="0.1" min="40" max="200" required /></div>
+                    <div><label>Resting heart rate (bpm)</label><input name="Resting_Heart_Rate" type="number" min="30" max="200" required /></div>
+                    <div><label>Systolic BP (mmHg)</label><input name="Systolic_BP" type="number" min="70" max="250" required /></div>
+                    <div><label>Diastolic BP (mmHg)</label><input name="Diastolic_BP" type="number" min="40" max="150" required /></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Optional Lab Values</h2>
+                <div class="grid">
+                    <div><label>HDL cholesterol (mg/dL)</label><input name="HDL_mg_dl" type="number" step="0.1" min="10" max="120" /></div>
+                    <div><label>LDL cholesterol (mg/dL)</label><input name="LDL_mg_dl" type="number" step="0.1" min="20" max="300" /></div>
+                    <div><label>Triglycerides (mg/dL)</label><input name="Triglycerides_mg_dl" type="number" step="0.1" min="30" max="1000" /></div>
+                    <div><label>Fasting glucose (mg/dL)</label><input name="Fasting_Glucose_mg_dl" type="number" step="0.1" min="50" max="400" /></div>
+                    <div><label>HbA1c (%)</label><input name="HbA1c_percent" type="number" step="0.1" min="3" max="15" /></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Lifestyle Habits</h2>
+                <div class="grid">
+                    <div><label>Sleep hours</label><input name="Sleep_hours" type="number" step="0.1" min="0" max="24" required /></div>
+                    <div><label>Exercise minutes per day</label><input name="Physical_activity_min" type="number" min="0" max="300" required /></div>
+                    <div><label>Cigarettes per day</label><input name="Cigarettes" type="number" min="0" max="100" required /></div>
+                    <div><label>Alcohol drinks per day</label><input name="Alcohol_drinks" type="number" step="0.1" min="0" max="10" required /></div>
+                    <div><label>Fruit servings per day</label><input name="Fruits" type="number" step="0.1" min="0" max="20" required /></div>
+                    <div><label>Vegetable servings per day</label><input name="Vegetables" type="number" step="0.1" min="0" max="20" required /></div>
+                    <div><label>Water glasses per day</label><input name="Water_glasses" type="number" step="0.1" min="0" max="20" required /></div>
+                    <div><label>Screen hours per day</label><input name="Screen_hours" type="number" step="0.1" min="0" max="24" required /></div>
+                    <div><label>Stress level</label><input name="Stress_level" type="number" step="0.1" min="1" max="10" required /></div>
+                    <div><label>Social interactions per day</label><input name="Social_interactions" type="number" min="0" max="20" required /></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Wellness Context</h2>
+                <div class="grid">
+                    <div><label>Occupation type</label><select name="Occupation_type"><option>Sedentary</option><option>Moderate</option><option>Active</option></select></div>
+                    <div><label>Diet type</label><select name="Diet_type"><option>Omnivore</option><option>Vegetarian</option><option>Vegan</option><option>Other</option></select></div>
+                    <div><label>Caffeinated cups per day</label><input name="Caffeine_cups_per_day" type="number" step="0.1" min="0" max="20" required /></div>
+                    <div><label>Sunlight exposure minutes per day</label><input name="Sunlight_exposure_min_per_day" type="number" min="0" max="300" required /></div>
+                    <div><label>Bedtime consistency (1-10)</label><input name="Sleep_consistency" type="number" min="1" max="10" required /></div>
+                    <div><label>Perceived health score (1-10)</label><input name="Perceived_health_score" type="number" min="1" max="10" required /></div>
+                </div>
+            </div>
+
+            <button type="submit">Generate Report</button>
+        </form>
+    </div>
+</body>
+</html>

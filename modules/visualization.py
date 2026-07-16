@@ -6,6 +6,36 @@ import plotly.io as pio
 pio.renderers.default = 'browser'  # safer cross-environment default
 
 
+def _normalize_dashboard_values(data):
+    activity = data.get('Physical_Activity_min_per_week')
+    if activity is None and data.get('Physical_activity_min') is not None:
+        activity = data['Physical_activity_min'] * 7
+
+    sleep = data.get('Sleep_hours_per_night', data.get('Sleep_hours', 0))
+    fruits = data.get('Fruits_per_day', data.get('Fruits', 0))
+    vegetables = data.get('Vegetables_per_day', data.get('Vegetables', 0))
+    alcohol = data.get('Alcohol_units_per_week')
+    if alcohol is None and data.get('Alcohol_drinks') is not None:
+        alcohol = data['Alcohol_drinks'] * 7
+
+    hydration = data.get('Water_glasses_per_day', data.get('Water_glasses', 0))
+    social = data.get('Social_interactions_per_week')
+    if social is None and data.get('Social_interactions') is not None:
+        social = data['Social_interactions'] * 7
+
+    return {
+        'Exercise': min(activity / 150, 1) if activity is not None else 0,
+        'Sleep': 1 if 7 <= sleep <= 9 else 0.5,
+        'Fruits': min(fruits / 5, 1),
+        'Vegetables': min(vegetables / 5, 1),
+        'Smoking': 1 if data.get('Cigarettes', data.get('Cigarettes_per_day', 0)) == 0 else 0,
+        'Alcohol': 1 if (alcohol or 0) <= 7 else 0.5,
+        'Hydration': min(hydration / 8, 1),
+        'Stress': 1 - (data.get('Stress_level', 10) / 10),
+        'Social': min((social or 0) / 7, 1)
+    }
+
+
 def plot_health_dashboard(data, metrics):
     """
     Combines lifestyle visualization + CVD risk gauge
@@ -15,23 +45,13 @@ def plot_health_dashboard(data, metrics):
     # -----------------------------
     # Normalize lifestyle factors
     # -----------------------------
-    factors = {
-        'Exercise': min(data.get('Physical_Activity_min_per_week', 0) / 150, 1),
-        'Sleep': 1 if 7 <= data.get('Sleep_hours_per_night', 0) <= 9 else 0.5,
-        'Fruits': min(data.get('Fruits_per_day', 0) / 5, 1),
-        'Vegetables': min(data.get('Vegetables_per_day', 0) / 5, 1),
-        'Smoking': 1 if data.get('Cigarettes_per_day', 0) == 0 else 0,
-        'Alcohol': 1 if data.get('Alcohol_units_per_week', 0) <= 7 else 0.5,
-        'Hydration': min(data.get('Water_glasses_per_day', 0) / 8, 1),
-        'Stress': 1 - (data.get('Stress_level', 10) / 10),
-        'Social': min(data.get('Social_interactions_per_week', 0) / 7, 1)
-    }
+    factors = _normalize_dashboard_values(data)
 
     labels = list(factors.keys())
     values = list(factors.values())
     ideal_values = [1] * len(values)
     lifestyle_score = round(np.mean(values) * 100, 1)
-    cvd_risk = metrics.get('CVD_risk', 0)
+    cvd_risk = metrics.get('CVD_risk', 0) or 0
 
     # -----------------------------
     # Create combined subplots layout
@@ -138,5 +158,5 @@ def plot_health_dashboard(data, metrics):
         )
     )
 
-    fig.show(renderer="browser")
+    return fig
 
