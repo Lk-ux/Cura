@@ -28,7 +28,7 @@ jobs:
 
       - name: Create milestones and assign issues
         if: ${{ inputs.confirm == true }}
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const plans = [
