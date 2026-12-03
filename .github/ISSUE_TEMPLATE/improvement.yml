@@ -1,0 +1,57 @@
+name: Improvement
+description: Suggest an improvement to an existing Cura workflow or implementation.
+title: "[Improvement]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for changes to existing behaviour, usability, accessibility, performance, or maintainability.
+        Do not include personal health information or real patient data.
+  - type: input
+    id: location
+    attributes:
+      label: What should be improved?
+      description: Name the screen, workflow, module, or behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current experience
+      description: What happens today, and what makes it difficult or ineffective?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Suggested improvement
+      description: What would be better?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable conditions that would make this improvement complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Frontend or accessibility
+        - Backend or architecture
+        - Metrics or scoring
+        - Clinical methodology or data
+        - Nutrition
+        - Visualization or reporting
+        - Storage or privacy
+        - Documentation
+        - Other
+    validations:
+      required: true
