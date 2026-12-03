@@ -1,0 +1,80 @@
+name: Health methodology or data concern
+description: Flag a concern about a health formula, threshold, source, interpretation, or reference dataset.
+title: "[Health methodology]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for evidence or data-quality concerns, not for personal medical advice.
+        **Do not submit real patient data, medical records, identifiable health information, or private laboratory reports.**
+        Use synthetic values for examples. Please link public, authoritative sources where possible.
+  - type: input
+    id: metric
+    attributes:
+      label: Metric, formula, threshold, or dataset
+      description: Identify the specific item in question.
+      placeholder: "e.g. adult BMI category, weekly activity scoring, CVD risk model"
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: What is the concern?
+      description: Explain what appears inaccurate, incomplete, outdated, or insufficiently supported.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current Cura behaviour
+      description: Describe the current formula, threshold, interpretation, or data used. Include file/function references if known.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and references
+      description: Link guidelines, peer-reviewed research, official datasets, or model documentation. Include publication dates and relevant populations.
+      placeholder: |
+        - Source:
+        - Publication/version date:
+        - Relevant population:
+        - Relevant passage or table:
+    validations:
+      required: true
+  - type: textarea
+    id: applicability
+    attributes:
+      label: Population, units, and limitations
+      description: State the intended age range, population, units, and any known eligibility restrictions.
+    validations:
+      required: false
+  - type: textarea
+    id: example
+    attributes:
+      label: Reproducible example
+      description: Provide synthetic input values and the observed output, if applicable.
+      render: text
+    validations:
+      required: false
+  - type: dropdown
+    id: request
+    attributes:
+      label: Suggested next step
+      options:
+        - Verify the source or citation
+        - Correct an implementation
+        - Clarify eligibility or limitations
+        - Add tests or reference cases
+        - Replace or version a dataset/model
+        - Unsure; needs investigation
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Data safety
+      options:
+        - label: This report uses public sources and/or synthetic examples only; it contains no personal health information.
+          required: true

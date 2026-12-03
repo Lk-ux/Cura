@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Lk-ux/Cura/security/advisories/new
+    about: Do not report security vulnerabilities in public issues. Use a private security advisory if the repository offers the option.
