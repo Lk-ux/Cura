@@ -107,3 +107,17 @@ Do not add real user or patient information to fixtures, logs, screenshots, comm
 ## Review and merging
 
 The maintainer coordinates review and merging. Squash merging is preferred so that each pull request lands as one coherent change on `main`. Branches should be deleted after they are merged.
+
+
+## Roadmap milestones
+
+The repository includes a manually triggered workflow for setting up the GitHub roadmap:
+
+1. Merge the workflow into `main`.
+2. Open **Actions → Configure roadmap milestones**.
+3. Select **Run workflow** on the `main` branch.
+4. Tick the confirmation input and run it.
+
+The workflow creates the four roadmap milestones if they do not already exist, then assigns the specified issue numbers. It is safe to re-run: issues already in the intended milestone are left alone, and issues assigned to a different milestone are skipped and reported rather than silently moved.
+
+The workflow requires the repository's `GITHUB_TOKEN` to have the `issues: write` permission, which is declared in the workflow. No personal access token is needed. It only assigns milestones; priority labels and repository branch-protection settings are configured separately.
