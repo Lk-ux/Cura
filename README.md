@@ -12,7 +12,7 @@ An intelligent health analytics system built in Python that:
 - Auto-saving health history for longitudinal tracking
 
 ## 🧠 Technologies Used
-`Python`, `pandas`, `Plotly`, `Matplotlib`, `Flask`
+`Python`, `pandas`, `Plotly`, `Matplotlib`
 
 ## 🧩 Usage
 1. Clone the repo:
@@ -28,7 +28,7 @@ An intelligent health analytics system built in Python that:
 
 3. Run the main program:
    ```bash
-   python src/main.py
+   python main.py
    ```
 
 ## 📊 Example Output
