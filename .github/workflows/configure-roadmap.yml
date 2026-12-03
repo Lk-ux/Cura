@@ -1,0 +1,154 @@
+name: Configure roadmap milestones
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Create/reuse Cura roadmap milestones and assign issues #2–#34"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  issues: write
+
+concurrency:
+  group: configure-roadmap
+  cancel-in-progress: false
+
+jobs:
+  configure-roadmap:
+    name: Create milestones and assign issues
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain confirmation requirement
+        if: ${{ inputs.confirm != true }}
+        run: |
+          echo "No changes made. Re-run this workflow and set confirm=true to apply the roadmap."
+
+      - name: Create milestones and assign issues
+        if: ${{ inputs.confirm == true }}
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const plans = [
+              {
+                title: "Foundation & correctness",
+                description: "P0: validate health methodology, fix calculation correctness, and establish automated tests.",
+                issues: [2, 3, 4, 5, 6, 7, 8, 9, 34],
+              },
+              {
+                title: "Reliability & architecture",
+                description: "P1: standardize data, improve validation and security, repair persistence and reporting, and establish shared services.",
+                issues: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 32, 33],
+              },
+              {
+                title: "Core product experience",
+                description: "P2: deliver history, check-ins, goals, better reports, accessible visualizations, and exports.",
+                issues: [23, 24, 25, 26, 27, 28],
+              },
+              {
+                title: "Future enhancements",
+                description: "P3: explore personal baselines, health-platform integrations, and optional wellbeing journaling.",
+                issues: [29, 30, 31],
+              },
+            ];
+
+            const { owner, repo } = context.repo;
+            const existing = await github.paginate(
+              github.rest.issues.listMilestones,
+              { owner, repo, state: "all", per_page: 100 }
+            );
+
+            const results = [];
+
+            for (const plan of plans) {
+              let milestone = existing.find((item) => item.title === plan.title);
+
+              if (!milestone) {
+                const response = await github.rest.issues.createMilestone({
+                  owner,
+                  repo,
+                  title: plan.title,
+                  description: plan.description,
+                  state: "open",
+                });
+                milestone = response.data;
+                existing.push(milestone);
+                core.info(`Created milestone: ${plan.title} (#${milestone.number})`);
+              } else {
+                core.info(`Reusing milestone: ${plan.title} (#${milestone.number})`);
+              }
+
+              const assigned = [];
+              const alreadyAssigned = [];
+              const conflicts = [];
+
+              for (const issue_number of plan.issues) {
+                const { data: issue } = await github.rest.issues.get({
+                  owner,
+                  repo,
+                  issue_number,
+                });
+
+                if (issue.pull_request) {
+                  core.warning(`Skipping #${issue_number}: it is a pull request, not an issue.`);
+                  continue;
+                }
+
+                if (issue.milestone?.number === milestone.number) {
+                  alreadyAssigned.push(issue_number);
+                  continue;
+                }
+
+                if (issue.milestone && issue.milestone.number !== milestone.number) {
+                  conflicts.push({
+                    number: issue_number,
+                    current: issue.milestone.title,
+                  });
+                  core.warning(
+                    `Skipping #${issue_number}: already assigned to "${issue.milestone.title}".`
+                  );
+                  continue;
+                }
+
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number,
+                  milestone: milestone.number,
+                });
+                assigned.push(issue_number);
+              }
+
+              results.push({
+                title: plan.title,
+                milestone: milestone.number,
+                assigned,
+                alreadyAssigned,
+                conflicts,
+              });
+            }
+
+            core.summary
+              .addHeading("Cura roadmap setup")
+              .addTable([
+                [
+                  { data: "Milestone", header: true },
+                  { data: "Milestone #", header: true },
+                  { data: "Assigned now", header: true },
+                  { data: "Already assigned", header: true },
+                  { data: "Conflicts skipped", header: true },
+                ],
+                ...results.map((item) => [
+                  item.title,
+                  String(item.milestone),
+                  item.assigned.length ? item.assigned.map((n) => `#${n}`).join(", ") : "—",
+                  item.alreadyAssigned.length ? item.alreadyAssigned.map((n) => `#${n}`).join(", ") : "—",
+                  item.conflicts.length
+                    ? item.conflicts.map((entry) => `#${entry.number} (${entry.current})`).join(", ")
+                    : "—",
+                ]),
+              ])
+              .addRaw("\nIssues already assigned to a different milestone were left unchanged. The workflow can be safely re-run.")
+              .write();
