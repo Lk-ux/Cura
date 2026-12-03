@@ -22,12 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Explain confirmation requirement
-        if: ${{ inputs.confirm != true }}
+        if: \${{ inputs.confirm != true }}
         run: |
           echo "No changes made. Re-run this workflow and set confirm=true to apply the roadmap."
 
       - name: Create milestones and assign issues
-        if: ${{ inputs.confirm == true }}
+        if: \${{ inputs.confirm == true }}
         uses: actions/github-script@v9
         with:
           script: |
@@ -65,6 +65,21 @@ jobs:
             for (const plan of plans) {
               let milestone = existing.find((item) => item.title === plan.title);
 
+              if (milestone?.state === "closed") {
+                core.warning(
+                  \`Skipping "\${plan.title}": matching milestone #\${milestone.number} is closed. Reopen it manually and re-run this workflow.\`
+                );
+                results.push({
+                  title: plan.title,
+                  milestone: milestone.number,
+                  milestoneStatus: "closed — skipped",
+                  assigned: [],
+                  alreadyAssigned: [],
+                  conflicts: [],
+                });
+                continue;
+              }
+
               if (!milestone) {
                 const response = await github.rest.issues.createMilestone({
                   owner,
@@ -75,9 +90,9 @@ jobs:
                 });
                 milestone = response.data;
                 existing.push(milestone);
-                core.info(`Created milestone: ${plan.title} (#${milestone.number})`);
+                core.info(\`Created milestone: \${plan.title} (#\${milestone.number})\`);
               } else {
-                core.info(`Reusing milestone: ${plan.title} (#${milestone.number})`);
+                core.info(\`Reusing milestone: \${plan.title} (#\${milestone.number})\`);
               }
 
               const assigned = [];
@@ -92,7 +107,7 @@ jobs:
                 });
 
                 if (issue.pull_request) {
-                  core.warning(`Skipping #${issue_number}: it is a pull request, not an issue.`);
+                  core.warning(\`Skipping #\${issue_number}: it is a pull request, not an issue.\`);
                   continue;
                 }
 
@@ -107,7 +122,7 @@ jobs:
                     current: issue.milestone.title,
                   });
                   core.warning(
-                    `Skipping #${issue_number}: already assigned to "${issue.milestone.title}".`
+                    \`Skipping #\${issue_number}: already assigned to "\${issue.milestone.title}".\`
                   );
                   continue;
                 }
@@ -124,6 +139,7 @@ jobs:
               results.push({
                 title: plan.title,
                 milestone: milestone.number,
+                milestoneStatus: "open",
                 assigned,
                 alreadyAssigned,
                 conflicts,
@@ -136,6 +152,7 @@ jobs:
                 [
                   { data: "Milestone", header: true },
                   { data: "Milestone #", header: true },
+                  { data: "Status", header: true },
                   { data: "Assigned now", header: true },
                   { data: "Already assigned", header: true },
                   { data: "Conflicts skipped", header: true },
@@ -143,12 +160,13 @@ jobs:
                 ...results.map((item) => [
                   item.title,
                   String(item.milestone),
-                  item.assigned.length ? item.assigned.map((n) => `#${n}`).join(", ") : "—",
-                  item.alreadyAssigned.length ? item.alreadyAssigned.map((n) => `#${n}`).join(", ") : "—",
+                  item.milestoneStatus,
+                  item.assigned.length ? item.assigned.map((n) => \`#\${n}\`).join(", ") : "—",
+                  item.alreadyAssigned.length ? item.alreadyAssigned.map((n) => \`#\${n}\`).join(", ") : "—",
                   item.conflicts.length
-                    ? item.conflicts.map((entry) => `#${entry.number} (${entry.current})`).join(", ")
+                    ? item.conflicts.map((entry) => \`#\${entry.number} (\${entry.current})\`).join(", ")
                     : "—",
                 ]),
               ])
-              .addRaw("\nIssues already assigned to a different milestone were left unchanged. The workflow can be safely re-run.")
+              .addRaw("\\nA matching closed milestone is skipped rather than reopened automatically. Reopen it manually and re-run. Issues assigned to a different milestone are also left unchanged. The workflow can be safely re-run.")
               .write();
